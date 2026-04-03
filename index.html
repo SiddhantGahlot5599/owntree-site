@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OwnTree — Own a Tree. Harvest Freshness.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --cream: #FAF9F5;
+    --cream-dark: #F2EFE6;
+    --forest: #0A3D2A;
+    --forest-mid: #155C3F;
+    --forest-light: #1E7A52;
+    --gold: #C8871A;
+    --gold-light: #E8A830;
+    --gold-pale: #FFF3DC;
+    --text-dark: #111110;
+    --text-mid: #3A3832;
+    --text-muted: #7A7670;
+    --text-faint: #ABA89F;
+    --border: rgba(10,61,42,0.10);
+    --shadow-card: 0 4px 40px rgba(10,61,42,0.07), 0 1px 8px rgba(10,61,42,0.04);
+    --shadow-hover: 0 16px 64px rgba(10,61,42,0.13), 0 4px 16px rgba(10,61,42,0.07);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--text-dark);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(10,61,42,0.2); border-radius: 2px; }
+
+  /* ── SELECTION ── */
+  ::selection { background: rgba(200,135,26,0.2); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 56px;
+    height: 68px;
+    background: rgba(250,249,245,0.85);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border-bottom: 0.5px solid rgba(10,61,42,0.06);
+    transition: all 0.4s ease;
+  }
+
+  nav.scrolled {
+    height: 60px;
+    background: rgba(250,249,245,0.95);
+    border-bottom-color: rgba(10,61,42,0.12);
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    color: var(--forest);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .nav-logo-icon {
+    width: 28px; height: 28px;
+    border: 1.5px solid var(--forest);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--text-mid);
+    text-decoration: none;
+    transition: color 0.25s ease;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute; bottom: -2px; left: 0; right: 0;
+    height: 0.5px; background: var(--forest);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  .nav-links a:hover { color: var(--forest); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+
+  .nav-cta {
+    background: var(--forest);
+    color: var(--cream) !important;
+    padding: 9px 22px;
+    border-radius: 24px;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.03em;
+    transition: background 0.25s ease, transform 0.2s ease !important;
+  }
+
+  .nav-cta::after { display: none !important; }
+  .nav-cta:hover { background: var(--forest-light) !important; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 120px 48px 320px;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 110%, rgba(10,61,42,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 20%, rgba(200,135,26,0.07) 0%, transparent 50%),
+      linear-gradient(170deg, #F5F3EC 0%, #EDE8D8 40%, #E8E2CC 70%, #F0EDE0 100%);
+    z-index: 0;
+  }
+
+  /* Decorative orchard illustration via SVG blobs */
+  .hero-orchard {
+    position: absolute; inset: 0; z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative; z-index: 10;
+    text-align: center;
+    max-width: 860px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    color: var(--forest-mid);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.2s forwards;
+  }
+
+  .hero-h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: clamp(52px, 7vw, 96px);
+    line-height: 1.03;
+    letter-spacing: -0.01em;
+    color: var(--text-dark);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 1.1s ease 0.35s forwards;
+  }
+
+  .hero-h1 em {
+    font-style: italic;
+    color: var(--forest);
+  }
+
+  .hero-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+    margin-bottom: 52px;
+    opacity: 0;
+    animation: fadeUp 1.1s ease 0.5s forwards;
+  }
+
+  .hero-sub strong {
+    color: var(--forest);
+    font-weight: 400;
+  }
+
+  .hero-actions {
+    display: flex; align-items: center; justify-content: center;
+    gap: 20px;
+    opacity: 0;
+    animation: fadeUp 1.1s ease 0.65s forwards;
+  }
+
+  .btn-primary {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 15px 36px;
+    border-radius: 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  .btn-primary:hover {
+    background: var(--forest-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(10,61,42,0.25);
+  }
+
+  .btn-ghost {
+    color: var(--forest);
+    padding: 15px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: gap 0.3s ease;
+  }
+
+  .btn-ghost:hover { gap: 12px; }
+
+  /* Hero floating elements */
+  .hero-float-wrap {
+    position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  }
+
+  .float-elem {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    animation: floatIn 1.5s ease forwards, float 8s ease-in-out infinite;
+  }
+
+  .float-mango {
+    width: 52px; height: 52px;
+    background: radial-gradient(circle at 35% 30%, #F5B942, #C8691A);
+    top: 22%; left: 8%;
+    animation-delay: 1.2s, 1.2s;
+    animation-duration: 1.5s, 9s;
+  }
+
+  .float-mango-2 {
+    width: 38px; height: 38px;
+    background: radial-gradient(circle at 35% 30%, #F5B942, #C8691A);
+    top: 65%; right: 7%;
+    animation-delay: 1.6s, 1.6s;
+    animation-duration: 1.5s, 11s;
+  }
+
+  .float-guava {
+    width: 44px; height: 44px;
+    background: radial-gradient(circle at 40% 35%, #D4E88A, #7DB83A);
+    top: 40%; left: 5%;
+    animation-delay: 1.4s, 1.4s;
+    animation-duration: 1.5s, 12s;
+  }
+
+  .float-leaf {
+    width: 60px; height: 26px;
+    background: none;
+    border-radius: 0;
+    opacity: 0;
+    top: 18%; right: 9%;
+    animation-delay: 1.8s, 1.8s;
+    animation-duration: 1.5s, 14s;
+  }
+
+  .float-leaf svg { width: 60px; height: 26px; }
+
+  .float-papaya {
+    width: 34px; height: 48px;
+    background: radial-gradient(circle at 40% 30%, #F7C15A, #E8821A);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    top: 72%; left: 12%;
+    animation-delay: 2s, 2s;
+    animation-duration: 1.5s, 10s;
+  }
+
+  /* Hero orchard scene — illustrated landscape strip */
+  .hero-landscape {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 280px;
+    z-index: 3;
+    opacity: 0;
+    animation: fadeUp 2s ease 1s forwards;
+  }
+
+  /* Scroll indicator */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s ease 2s forwards;
+  }
+
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--forest), transparent);
+    animation: scrollPulse 2.5s ease-in-out infinite;
+  }
+
+  .scroll-label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    font-weight: 400;
+    writing-mode: vertical-rl;
+  }
+
+  /* ── SECTION SHELLS ── */
+  section {
+    padding: 120px 48px;
+    position: relative;
+  }
+
+  .section-eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--forest-mid);
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 400;
+    font-size: clamp(36px, 4.5vw, 60px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--text-dark);
+    margin-bottom: 16px;
+  }
+
+  .section-title em { font-style: italic; color: var(--forest); }
+
+  .section-body {
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 520px;
+    line-height: 1.75;
+  }
+
+  /* Fade-in animation trigger */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ── MARQUEE STRIP ── */
+  .marquee-strip {
+    background: var(--forest);
+    padding: 18px 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .marquee-inner {
+    display: flex; gap: 64px;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+
+  .marquee-item {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: rgba(250,249,245,0.7);
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 24px;
+  }
+
+  .marquee-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    flex-shrink: 0;
+  }
+
+  /* ── TREES SECTION ── */
+  .trees-section {
+    background: var(--cream);
+  }
+
+  .trees-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 72px;
+    flex-wrap: wrap; gap: 24px;
+  }
+
+  .trees-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+  }
+
+  .tree-card {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 0.5px solid var(--border);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.45s cubic-bezier(.2,.85,.4,1.2), box-shadow 0.45s ease;
+    cursor: pointer;
+  }
+
+  .tree-card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .tree-card:hover .card-fruit-icon { transform: rotate(8deg) scale(1.08); }
+
+  .card-visual {
+    height: 260px;
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .card-visual-mango { background: linear-gradient(160deg, #FFF3DC 0%, #FFE0A0 50%, #F5C850 100%); }
+  .card-visual-guava { background: linear-gradient(160deg, #F0F9E8 0%, #D4EDB0 50%, #A8D870 100%); }
+  .card-visual-papaya { background: linear-gradient(160deg, #FFF0E0 0%, #FFD4A0 50%, #F5A850 100%); }
+
+  .card-fruit-icon {
+    font-size: 80px;
+    transition: transform 0.5s cubic-bezier(.2,.85,.4,1.4);
+    position: relative; z-index: 2;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.12));
+  }
+
+  .card-bg-circle {
+    position: absolute;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    opacity: 0.15;
+  }
+
+  .card-body { padding: 32px; }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-tag-mango { background: rgba(200,135,26,0.12); color: #A06010; }
+  .card-tag-guava { background: rgba(60,130,40,0.12); color: #2A6818; }
+  .card-tag-papaya { background: rgba(220,100,20,0.12); color: #A04010; }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .card-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.65;
+    margin-bottom: 28px;
+  }
+
+  .card-specs {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 0.5px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .spec-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 4px;
+  }
+
+  .spec-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-dark);
+  }
+
+  .spec-value .unit {
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--text-muted);
+  }
+
+  .card-price-row {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .card-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 30px;
+    font-weight: 500;
+    color: var(--text-dark);
+    line-height: 1;
+  }
+
+  .card-price .currency { font-size: 18px; font-weight: 400; }
+  .card-price .period { font-size: 13px; font-weight: 300; color: var(--text-muted); font-family: 'DM Sans', sans-serif; }
+
+  .card-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--forest);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px; line-height: 1;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.25s;
+  }
+
+  .card-btn:hover { background: var(--forest-light); transform: scale(1.1); }
+
+  /* ── HOW IT WORKS ── */
+  .how-section {
+    background: var(--forest);
+    color: white;
+    padding: 120px 48px;
+  }
+
+  .how-section .section-eyebrow { color: rgba(250,249,245,0.5); }
+  .how-section .section-title { color: white; }
+  .how-section .section-title em { color: var(--gold-light); }
+
+  .steps-container {
+    margin-top: 80px;
+    position: relative;
+  }
+
+  .steps-line {
+    position: absolute;
+    top: 44px; left: 44px; right: 44px;
+    height: 0.5px;
+    background: rgba(250,249,245,0.12);
+    overflow: hidden;
+  }
+
+  .steps-line-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--gold), transparent);
+    width: 0%;
+    transition: width 2s ease;
+  }
+
+  .steps-line-fill.active { width: 100%; }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .step {
+    padding: 0 36px;
+    text-align: left;
+  }
+
+  .step:first-child { padding-left: 0; }
+  .step:last-child { padding-right: 0; }
+
+  .step-num-wrap {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(250,249,245,0.15);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 36px;
+    position: relative;
+    background: rgba(250,249,245,0.04);
+    transition: all 0.4s ease;
+  }
+
+  .step:hover .step-num-wrap {
+    border-color: rgba(232,168,48,0.4);
+    background: rgba(232,168,48,0.06);
+  }
+
+  .step-icon { font-size: 32px; }
+
+  .step-num {
+    position: absolute;
+    top: -8px; right: -8px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--forest);
+    font-size: 11px;
+    font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: white;
+    margin-bottom: 12px;
+  }
+
+  .step-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(250,249,245,0.55);
+    line-height: 1.7;
+  }
+
+  /* ── FARM SECTION ── */
+  .farm-section {
+    padding: 0;
+    overflow: hidden;
+    background: var(--cream-dark);
+  }
+
+  .farm-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 580px;
+  }
+
+  .farm-visual {
+    position: relative;
+    overflow: hidden;
+    min-height: 500px;
+  }
+
+  .farm-scene {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 100% 80% at 50% 80%, rgba(10,61,42,0.45) 0%, transparent 55%),
+      linear-gradient(160deg, #2D5A1E 0%, #1A4010 30%, #0F2B08 60%, #0A2006 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .farm-scene-svg {
+    width: 100%; height: 100%;
+    position: absolute; inset: 0;
+  }
+
+  .farm-overlay-text {
+    position: absolute;
+    bottom: 48px; left: 48px;
+    z-index: 10;
+  }
+
+  .farm-stat {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px;
+    font-weight: 300;
+    color: white;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .farm-stat-label {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(250,249,245,0.55);
+    font-weight: 300;
+    margin-top: 8px;
+  }
+
+  .farm-content {
+    padding: 80px 72px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+
+  .farm-facts {
+    display: flex; flex-direction: column; gap: 32px;
+    margin-top: 48px;
+  }
+
+  .farm-fact {
+    display: flex; gap: 20px; align-items: flex-start;
+  }
+
+  .farm-fact-icon {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: rgba(10,61,42,0.07);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .farm-fact-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+
+  .farm-fact-desc {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  /* ── TESTIMONIALS ── */
+  .trust-section {
+    background: var(--cream);
+    padding: 120px 48px;
+    text-align: center;
+  }
+
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    margin-top: 72px;
+    text-align: left;
+  }
+
+  .testi-card {
+    background: white;
+    border-radius: 20px;
+    padding: 36px;
+    border: 0.5px solid var(--border);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+    position: relative;
+  }
+
+  .testi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .testi-quote-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 72px;
+    line-height: 0.6;
+    color: var(--gold-light);
+    opacity: 0.3;
+    position: absolute;
+    top: 24px; left: 32px;
+  }
+
+  .testi-stars {
+    color: var(--gold);
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    padding-top: 20px;
+  }
+
+  .testi-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--text-mid);
+    margin-bottom: 28px;
+  }
+
+  .testi-author {
+    display: flex; align-items: center; gap: 14px;
+    padding-top: 20px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .testi-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .testi-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-dark);
+  }
+
+  .testi-location {
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--text-faint);
+    margin-top: 2px;
+  }
+
+  /* Trust badges */
+  .trust-badges {
+    margin-top: 80px;
+    padding-top: 60px;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .trust-badges-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 32px;
+  }
+
+  .badges-row {
+    display: flex; align-items: center; justify-content: center;
+    gap: 56px; flex-wrap: wrap;
+  }
+
+  .badge-item {
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0.4;
+    transition: opacity 0.3s ease;
+  }
+
+  .badge-item:hover { opacity: 0.65; }
+
+  .badge-icon { font-size: 20px; }
+
+  .badge-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text-mid);
+    letter-spacing: 0.03em;
+  }
+
+  /* ── CTA BAND ── */
+  .cta-band {
+    background: linear-gradient(135deg, var(--forest) 0%, #0F5438 50%, var(--forest) 100%);
+    padding: 100px 48px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-band::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 100% at 50% 120%, rgba(200,135,26,0.18) 0%, transparent 60%);
+  }
+
+  .cta-band .section-eyebrow { color: rgba(250,249,245,0.45); }
+
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 70px);
+    font-weight: 400;
+    color: white;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .cta-title em { font-style: italic; color: var(--gold-light); }
+
+  .cta-sub {
+    font-size: 16px;
+    font-weight: 300;
+    color: rgba(250,249,245,0.6);
+    margin-bottom: 44px;
+    position: relative;
+  }
+
+  .cta-actions {
+    display: flex; align-items: center; justify-content: center;
+    gap: 20px;
+    position: relative;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: white;
+    padding: 16px 40px;
+    border-radius: 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200,135,26,0.35); }
+
+  .btn-outline-white {
+    border: 0.5px solid rgba(250,249,245,0.3);
+    color: rgba(250,249,245,0.8);
+    padding: 16px 32px;
+    border-radius: 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline-white:hover { border-color: rgba(250,249,245,0.6); color: white; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #0E1C12;
+    padding: 80px 48px 48px;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 64px;
+    padding-bottom: 56px;
+    border-bottom: 0.5px solid rgba(250,249,245,0.07);
+    margin-bottom: 40px;
+  }
+
+  .footer-brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 300;
+    color: white;
+    letter-spacing: 0.06em;
+    margin-bottom: 16px;
+  }
+
+  .footer-brand-desc {
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(250,249,245,0.4);
+    line-height: 1.75;
+    max-width: 260px;
+  }
+
+  .footer-col-title {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(250,249,245,0.35);
+    font-weight: 500;
+    margin-bottom: 24px;
+  }
+
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+
+  .footer-links a {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(250,249,245,0.55);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  .footer-links a:hover { color: white; }
+
+  .footer-bottom {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+    font-weight: 300;
+    color: rgba(250,249,245,0.25);
+  }
+
+  .footer-cities {
+    display: flex; gap: 20px;
+  }
+
+  .footer-city {
+    font-size: 12px;
+    font-weight: 300;
+    color: rgba(250,249,245,0.25);
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  .footer-city::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  .footer-newsletter {
+    margin-top: 32px;
+    display: flex; gap: 0;
+    max-width: 320px;
+  }
+
+  .footer-input {
+    flex: 1;
+    background: rgba(250,249,245,0.06);
+    border: 0.5px solid rgba(250,249,245,0.12);
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    padding: 11px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: white;
+    outline: none;
+    transition: border-color 0.25s ease;
+  }
+
+  .footer-input::placeholder { color: rgba(250,249,245,0.3); }
+  .footer-input:focus { border-color: rgba(250,249,245,0.25); }
+
+  .footer-newsletter-btn {
+    background: var(--forest-mid);
+    border: 0.5px solid var(--forest-mid);
+    border-radius: 0 8px 8px 0;
+    padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: white;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.25s ease;
+  }
+
+  .footer-newsletter-btn:hover { background: var(--forest-light); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: scale(0.6) translateY(10px); }
+    to { opacity: 0.85; transform: scale(1) translateY(0); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    33% { transform: translateY(-12px) rotate(4deg); }
+    66% { transform: translateY(6px) rotate(-3deg); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 1; transform: scaleY(1); }
+    50% { opacity: 0.3; transform: scaleY(0.6); }
+  }
+
+  /* ── PRODUCT STRIP ── */
+  .product-strip {
+    padding: 80px 48px;
+    background: var(--cream);
+    overflow: hidden;
+  }
+
+  .product-strip-inner {
+    display: flex; gap: 20px;
+    width: max-content;
+  }
+
+  .product-pill {
+    background: white;
+    border: 0.5px solid var(--border);
+    border-radius: 100px;
+    padding: 14px 28px;
+    display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-card);
+  }
+
+  .product-pill-fruit { font-size: 20px; }
+
+  .product-pill-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-mid);
+    white-space: nowrap;
+  }
+
+  .product-pill-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--forest);
+    white-space: nowrap;
+  }
+
+  /* Divider ornament */
+  .ornament {
+    text-align: center;
+    padding: 20px 0;
+    color: var(--text-faint);
+    font-size: 12px;
+    letter-spacing: 0.3em;
+  }
+
+  /* ── HAMBURGER BUTTON ── */
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 40px; height: 40px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    z-index: 200;
+  }
+  .nav-hamburger span {
+    display: block;
+    width: 22px; height: 1.5px;
+    background: var(--forest);
+    border-radius: 2px;
+    transition: transform 0.35s ease, opacity 0.35s ease, width 0.35s ease;
+    transform-origin: center;
+  }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+  /* ── MOBILE MENU OVERLAY ── */
+  .mobile-menu {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(250,249,245,0.97);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 32px 40px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  .mobile-menu.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+  }
+  .mobile-menu a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--text-dark);
+    text-decoration: none;
+    padding: 16px 0;
+    letter-spacing: 0.02em;
+    border-bottom: 0.5px solid var(--border);
+    width: 100%;
+    text-align: center;
+    transition: color 0.25s ease;
+  }
+  .mobile-menu a:last-child { border-bottom: none; }
+  .mobile-menu a:hover { color: var(--forest); }
+  .mobile-menu .mobile-cta {
+    margin-top: 32px;
+    background: var(--forest);
+    color: var(--cream) !important;
+    padding: 16px 48px;
+    border-radius: 32px;
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.04em;
+    border-bottom: none !important;
+  }
+
+  /* ── TABLET (≤1024px) ── */
+  @media (max-width: 1024px) {
+    nav { padding: 0 32px; }
+    .nav-links { gap: 24px; }
+    section { padding: 100px 32px; }
+    .hero { padding: 110px 32px 300px; }
+    .how-section { padding: 100px 32px; }
+    .cta-band { padding: 80px 32px; }
+    footer { padding: 72px 32px 40px; }
+    .trees-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); gap: 48px 32px; }
+    .steps-line { display: none; }
+    .farm-content { padding: 60px 48px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 48px; }
+    .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+    .trees-header { flex-wrap: wrap; gap: 16px; }
+  }
+
+  /* ── MOBILE (≤768px) ── */
+  @media (max-width: 768px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    section { padding: 72px 20px; }
+    .hero { padding: 96px 20px 260px; }
+    .how-section { padding: 72px 20px; }
+    .cta-band { padding: 72px 20px; }
+    .trust-section { padding: 72px 20px; }
+    footer { padding: 56px 20px 36px; }
+    .hero-h1 { font-size: clamp(40px, 10vw, 64px); }
+    .hero-sub { font-size: 15px; margin-bottom: 36px; }
+    .hero-actions { flex-direction: column; align-items: stretch; gap: 12px; }
+    .hero-actions .btn-primary,
+    .hero-actions .btn-ghost { text-align: center; justify-content: center; }
+    .hero-float-wrap { display: none; }
+    .trees-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .trees-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+    .steps-grid { grid-template-columns: 1fr; gap: 40px; }
+    .steps-line { display: none; }
+    .step { padding: 0; }
+    .farm-inner { grid-template-columns: 1fr; }
+    .farm-visual { min-height: 320px; }
+    .farm-content { padding: 48px 20px; }
+    .farm-overlay-text { bottom: 24px; left: 24px; }
+    .farm-stat { font-size: 48px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .testi-card { padding: 28px 24px; }
+    .badges-row { gap: 28px; flex-wrap: wrap; justify-content: center; }
+    .cta-actions { flex-direction: column; align-items: stretch; gap: 12px; }
+    .cta-actions .btn-gold,
+    .cta-actions .btn-outline-white { text-align: center; justify-content: center; }
+    .footer-top { grid-template-columns: 1fr; gap: 40px; }
+    .footer-newsletter { max-width: 100%; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .section-title { font-size: clamp(28px, 7vw, 44px); }
+  }
+
+  /* ── SMALL MOBILE (≤480px) ── */
+  @media (max-width: 480px) {
+    section { padding: 56px 16px; }
+    .hero { padding: 88px 16px 240px; }
+    .how-section { padding: 56px 16px; }
+    .cta-band { padding: 56px 16px; }
+    .trust-section { padding: 56px 16px; }
+    footer { padding: 48px 16px 32px; }
+    .nav-logo { font-size: 19px; }
+    .hero-h1 { font-size: clamp(34px, 11vw, 52px); line-height: 1.06; }
+    .hero-eyebrow { font-size: 10px; margin-bottom: 20px; }
+    .hero-sub { font-size: 14px; }
+    .card-body { padding: 24px 20px; }
+    .card-visual { height: 200px; }
+    .card-fruit-icon { font-size: 64px; }
+    .step-num-wrap { width: 72px; height: 72px; }
+    .step-icon { font-size: 26px; }
+    .farm-stat { font-size: 40px; }
+    .farm-content { padding: 36px 16px; }
+    .testi-card { padding: 24px 18px; }
+    .testi-text { font-size: 16px; }
+    .cta-title { font-size: clamp(32px, 9vw, 52px); }
+    .footer-brand-name { font-size: 22px; }
+    .badges-row { gap: 20px; flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── MOBILE MENU ── -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#trees" onclick="closeMobileMenu()">Trees</a>
+  <a href="#how" onclick="closeMobileMenu()">How it Works</a>
+  <a href="#farm" onclick="closeMobileMenu()">Our Farms</a>
+  <a href="#stories" onclick="closeMobileMenu()">Stories</a>
+  <a href="#trees" class="mobile-cta" onclick="closeMobileMenu()">Shop Now →</a>
+</div>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <span class="nav-logo-icon">🌿</span>
+    OwnTree
+  </a>
+  <ul class="nav-links">
+    <li><a href="#trees">Trees</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#farm">Our Farms</a></li>
+    <li><a href="#stories">Stories</a></li>
+    <li><a href="#trees" class="nav-cta">Shop Now</a></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" aria-label="Open menu" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Illustrated orchard landscape -->
+  <svg class="hero-landscape" viewBox="0 0 1440 280" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+    <!-- Ground -->
+    <ellipse cx="720" cy="290" rx="800" ry="120" fill="#2D5A1E" opacity="0.18"/>
+    <!-- Tree 1 (large mango) -->
+    <rect x="180" y="160" width="14" height="100" rx="4" fill="#5A3010" opacity="0.6"/>
+    <ellipse cx="187" cy="145" rx="62" ry="52" fill="#1A6030" opacity="0.55"/>
+    <ellipse cx="162" cy="158" rx="38" ry="30" fill="#258040" opacity="0.4"/>
+    <ellipse cx="210" cy="148" rx="44" ry="32" fill="#1F7038" opacity="0.45"/>
+    <!-- Mango fruit on tree 1 -->
+    <ellipse cx="172" cy="140" rx="8" ry="10" fill="#E8A030" opacity="0.8"/>
+    <ellipse cx="200" cy="138" rx="7" ry="9" fill="#D4901A" opacity="0.75"/>
+    <ellipse cx="185" cy="150" rx="6" ry="8" fill="#EAB040" opacity="0.7"/>
+
+    <!-- Tree 2 (guava, left of center) -->
+    <rect x="380" y="175" width="11" height="85" rx="3" fill="#4A2808" opacity="0.5"/>
+    <ellipse cx="385" cy="162" rx="48" ry="40" fill="#2A7828" opacity="0.5"/>
+    <ellipse cx="362" cy="170" rx="30" ry="24" fill="#309038" opacity="0.38"/>
+    <ellipse cx="405" cy="165" rx="35" ry="28" fill="#268030" opacity="0.42"/>
+    <!-- Guava fruit -->
+    <circle cx="375" cy="158" r="7" fill="#B8D84A" opacity="0.85"/>
+    <circle cx="393" cy="155" r="6" fill="#C8E050" opacity="0.8"/>
+
+    <!-- Tree 3 (large center) -->
+    <rect x="665" y="140" width="18" height="120" rx="5" fill="#4A2808" opacity="0.45"/>
+    <ellipse cx="674" cy="120" rx="85" ry="68" fill="#155C28" opacity="0.48"/>
+    <ellipse cx="640" cy="138" rx="52" ry="42" fill="#1A7030" opacity="0.38"/>
+    <ellipse cx="708" cy="128" rx="60" ry="48" fill="#127025" opacity="0.42"/>
+    <ellipse cx="674" cy="100" rx="60" ry="45" fill="#1E8038" opacity="0.3"/>
+    <!-- Mangoes center tree -->
+    <ellipse cx="655" cy="118" rx="10" ry="13" fill="#E89820" opacity="0.85"/>
+    <ellipse cx="682" cy="110" rx="9" ry="12" fill="#D88818" opacity="0.8"/>
+    <ellipse cx="700" cy="122" rx="8" ry="11" fill="#F0A828" opacity="0.78"/>
+    <ellipse cx="668" cy="130" rx="7" ry="9" fill="#E09020" opacity="0.72"/>
+
+    <!-- Tree 4 (papaya, right) -->
+    <rect x="950" y="155" width="12" height="100" rx="3" fill="#5A3010" opacity="0.5"/>
+    <ellipse cx="956" cy="140" rx="42" ry="62" fill="#1A6030" opacity="0.4" transform="rotate(-5 956 140)"/>
+    <ellipse cx="940" cy="148" rx="14" ry="20" fill="#E09030" opacity="0.7"/>
+    <ellipse cx="960" cy="142" rx="13" ry="18" fill="#D88020" opacity="0.65"/>
+    <ellipse cx="970" cy="150" rx="12" ry="16" fill="#C87018" opacity="0.6"/>
+
+    <!-- Tree 5 (right mango) -->
+    <rect x="1200" y="170" width="13" height="90" rx="4" fill="#4A2808" opacity="0.45"/>
+    <ellipse cx="1207" cy="156" rx="55" ry="46" fill="#217030" opacity="0.44"/>
+    <ellipse cx="1182" cy="165" rx="34" ry="28" fill="#278040" opacity="0.35"/>
+    <ellipse cx="1228" cy="160" rx="40" ry="32" fill="#1E7838" opacity="0.38"/>
+    <ellipse cx="1195" cy="152" rx="9" ry="11" fill="#EAA028" opacity="0.8"/>
+    <ellipse cx="1215" cy="148" rx="8" ry="10" fill="#D89018" opacity="0.75"/>
+
+    <!-- Ground mist -->
+    <rect x="0" y="240" width="1440" height="40" fill="url(#groundGrad)" opacity="0.5"/>
+    <defs>
+      <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2D5A1E" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#1A3A10" stop-opacity="0.6"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Golden hour rays -->
+    <ellipse cx="1100" cy="0" rx="300" ry="180" fill="#FFB830" opacity="0.06"/>
+    <ellipse cx="1150" cy="20" rx="200" ry="120" fill="#FFD860" opacity="0.04"/>
+  </svg>
+
+  <!-- Floating fruits -->
+  <div class="hero-float-wrap">
+    <div class="float-elem float-mango"></div>
+    <div class="float-elem float-mango-2"></div>
+    <div class="float-elem float-guava"></div>
+    <div class="float-elem float-papaya"></div>
+    <div class="float-elem float-leaf">
+      <svg viewBox="0 0 60 26" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2 13 C 12 2, 40 0, 58 13 C 40 26, 12 26, 2 13Z" fill="#1A6030" opacity="0.7"/>
+        <path d="M2 13 C 30 13, 58 13, 58 13" stroke="#2A8040" stroke-width="0.8" fill="none" opacity="0.6"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">From Bijnor Orchards · Est. 2024</p>
+    <h1 class="hero-h1">Own a Tree.<br><em>Harvest Freshness.</em></h1>
+    <p class="hero-sub">
+      Mango &nbsp;·&nbsp; Guava &nbsp;·&nbsp; Papaya<br>
+      From <strong>Bijnor orchards</strong>, delivered fresh to your door in Delhi-NCR &amp; Dehradun.
+    </p>
+    <div class="hero-actions">
+      <a href="#trees" class="btn-primary">Choose Your Tree &nbsp;→</a>
+      <a href="#how" class="btn-ghost">How it works &nbsp;↓</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span class="scroll-label">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <div class="marquee-item">Alphonso Mango <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Allahabad Surkha Guava <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Thai Papaya <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Dasheri Mango <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Apple Guava <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Langra Mango <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Alphonso Mango <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Allahabad Surkha Guava <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Thai Papaya <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Dasheri Mango <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Apple Guava <span class="marquee-dot"></span></div>
+    <div class="marquee-item">Langra Mango <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- ── TREES SECTION ── -->
+<section class="trees-section" id="trees">
+  <div class="trees-header">
+    <div>
+      <p class="section-eyebrow reveal">Choose Your Tree</p>
+      <h2 class="section-title reveal reveal-delay-1">Your orchard.<br><em>Your harvest.</em></h2>
+    </div>
+    <p class="section-body reveal reveal-delay-2">
+      Rent a living tree in Bijnor's fertile belt. We tend it, you receive the entire season's harvest — naturally ripened, zero chemicals, delivered fresh.
+    </p>
+  </div>
+
+  <div class="trees-grid">
+    <!-- Mango Card -->
+    <div class="tree-card reveal reveal-delay-2">
+      <div class="card-visual card-visual-mango">
+        <div class="card-bg-circle" style="background:#F5B030; bottom:-40px; right:-40px;"></div>
+        <div class="card-fruit-icon">🥭</div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag card-tag-mango">Premium Pick</span>
+        <h3 class="card-title">Mango Tree</h3>
+        <p class="card-desc">Alphonso &amp; Dasheri varieties from Bijnor's rich alluvial belt. 15–25 years old trees, known for extraordinary sweetness and fibre-free pulp.</p>
+        <div class="card-specs">
+          <div>
+            <div class="spec-label">Annual Yield</div>
+            <div class="spec-value">60–120 <span class="unit">kg</span></div>
+          </div>
+          <div>
+            <div class="spec-label">Season</div>
+            <div class="spec-value">May – Jul</div>
+          </div>
+          <div>
+            <div class="spec-label">Deliveries</div>
+            <div class="spec-value">4–6 <span class="unit">batches</span></div>
+          </div>
+          <div>
+            <div class="spec-label">Location</div>
+            <div class="spec-value">Bijnor</div>
+          </div>
+        </div>
+        <div class="card-price-row">
+          <div class="card-price">
+            <span class="currency">₹</span>4,999
+            <span class="period"> / season</span>
+          </div>
+          <div class="card-btn">+</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guava Card -->
+    <div class="tree-card reveal reveal-delay-3">
+      <div class="card-visual card-visual-guava">
+        <div class="card-bg-circle" style="background:#8ACC40; bottom:-30px; right:-30px;"></div>
+        <div class="card-fruit-icon">🍈</div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag card-tag-guava">Best Value</span>
+        <h3 class="card-title">Guava Tree</h3>
+        <p class="card-desc">Allahabad Surkha — India's finest pink-fleshed guava. Year-round fruiting, rich in Vitamin C, with a distinct tropical aroma that fills your home.</p>
+        <div class="card-specs">
+          <div>
+            <div class="spec-label">Annual Yield</div>
+            <div class="spec-value">40–80 <span class="unit">kg</span></div>
+          </div>
+          <div>
+            <div class="spec-label">Season</div>
+            <div class="spec-value">Year-Round</div>
+          </div>
+          <div>
+            <div class="spec-label">Deliveries</div>
+            <div class="spec-value">Monthly</div>
+          </div>
+          <div>
+            <div class="spec-label">Location</div>
+            <div class="spec-value">Bijnor</div>
+          </div>
+        </div>
+        <div class="card-price-row">
+          <div class="card-price">
+            <span class="currency">₹</span>2,999
+            <span class="period"> / season</span>
+          </div>
+          <div class="card-btn" style="background:var(--forest-light);">+</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Papaya Card -->
+    <div class="tree-card reveal reveal-delay-4">
+      <div class="card-visual card-visual-papaya">
+        <div class="card-bg-circle" style="background:#F5A030; bottom:-35px; right:-35px;"></div>
+        <div class="card-fruit-icon">🍊</div>
+      </div>
+      <div class="card-body">
+        <span class="card-tag card-tag-papaya">Family Favourite</span>
+        <h3 class="card-title">Papaya Tree</h3>
+        <p class="card-desc">Red Lady &amp; Pusa Dwarf varieties — fast fruiting, high yield, rich in digestive enzymes. Perfect for health-conscious families seeking daily freshness.</p>
+        <div class="card-specs">
+          <div>
+            <div class="spec-label">Annual Yield</div>
+            <div class="spec-value">80–150 <span class="unit">kg</span></div>
+          </div>
+          <div>
+            <div class="spec-label">Season</div>
+            <div class="spec-value">Year-Round</div>
+          </div>
+          <div>
+            <div class="spec-label">Deliveries</div>
+            <div class="spec-value">Bi-weekly</div>
+          </div>
+          <div>
+            <div class="spec-label">Location</div>
+            <div class="spec-value">Bijnor</div>
+          </div>
+        </div>
+        <div class="card-price-row">
+          <div class="card-price">
+            <span class="currency">₹</span>1,999
+            <span class="period"> / season</span>
+          </div>
+          <div class="card-btn" style="background:#8B3A10;">+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ── -->
+<section class="how-section" id="how">
+  <p class="section-eyebrow reveal">The Process</p>
+  <h2 class="section-title reveal reveal-delay-1">Simple as <em>plucking fruit</em><br>from a tree.</h2>
+
+  <div class="steps-container">
+    <div class="steps-line">
+      <div class="steps-line-fill" id="stepsLine"></div>
+    </div>
+    <div class="steps-grid">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num-wrap">
+          <span class="step-icon">🌳</span>
+          <span class="step-num">1</span>
+        </div>
+        <h3 class="step-title">Choose Your Tree</h3>
+        <p class="step-desc">Browse our orchard catalogue. Pick the fruit, variety, and season that fits your family. We match you to a specific tree in Bijnor.</p>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num-wrap">
+          <span class="step-icon">📋</span>
+          <span class="step-num">2</span>
+        </div>
+        <h3 class="step-title">We Tend, You Relax</h3>
+        <p class="step-desc">Our expert farmers care for your tree — organic inputs, careful pruning, zero pesticides. You get live photo updates each month.</p>
+      </div>
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num-wrap">
+          <span class="step-icon">🏡</span>
+          <span class="step-num">3</span>
+        </div>
+        <h3 class="step-title">Harvest is Yours</h3>
+        <p class="step-desc">When the fruit is naturally ripe, we hand-pick your full harvest within 24 hours of plucking — packed in sustainable crates.</p>
+      </div>
+      <div class="step reveal reveal-delay-4">
+        <div class="step-num-wrap">
+          <span class="step-icon">🚚</span>
+          <span class="step-num">4</span>
+        </div>
+        <h3 class="step-title">Delivered Fresh</h3>
+        <p class="step-desc">Cold-chain delivery to Noida, Delhi, Gurugram, or Dehradun. From tree to your kitchen in under 36 hours — zero middlemen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FARM SECTION ── -->
+<section class="farm-section" id="farm">
+  <div class="farm-inner">
+    <div class="farm-visual">
+      <div class="farm-scene">
+        <!-- Illustrated orchard scene -->
+        <svg class="farm-scene-svg" viewBox="0 0 720 580" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+          <!-- Sky gradient -->
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF8C00" stop-opacity="0.25"/>
+              <stop offset="40%" stop-color="#FF6B35" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#0A2006" stop-opacity="0.9"/>
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="75%" cy="18%" r="30%">
+              <stop offset="0%" stop-color="#FFCC44" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#FF8C00" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="720" height="580" fill="url(#skyGrad)"/>
+          <ellipse cx="540" cy="100" rx="180" ry="140" fill="url(#sunGlow)"/>
+
+          <!-- Ground -->
+          <ellipse cx="360" cy="560" rx="420" ry="90" fill="#0C2A08" opacity="0.8"/>
+          <rect x="0" y="480" width="720" height="100" fill="#0A2006" opacity="0.7"/>
+
+          <!-- Far trees (hazy) -->
+          <ellipse cx="60" cy="320" rx="55" ry="45" fill="#155020" opacity="0.3"/>
+          <rect x="55" y="360" width="10" height="120" rx="3" fill="#2A1005" opacity="0.3"/>
+          <ellipse cx="650" cy="310" rx="48" ry="40" fill="#155020" opacity="0.28"/>
+          <rect x="645" y="348" width="10" height="130" rx="3" fill="#2A1005" opacity="0.28"/>
+
+          <!-- Mid trees -->
+          <rect x="145" y="260" width="16" height="220" rx="5" fill="#3A1808" opacity="0.7"/>
+          <ellipse cx="153" cy="235" rx="78" ry="65" fill="#186028" opacity="0.7"/>
+          <ellipse cx="120" cy="255" rx="48" ry="40" fill="#1E7030" opacity="0.5"/>
+          <ellipse cx="182" cy="248" rx="55" ry="44" fill="#1A6828" opacity="0.55"/>
+          <ellipse cx="153" cy="210" rx="55" ry="42" fill="#228038" opacity="0.4"/>
+          <!-- Fruits on tree -->
+          <ellipse cx="138" cy="232" rx="11" ry="14" fill="#E09018" opacity="0.9"/>
+          <ellipse cx="162" cy="220" rx="10" ry="13" fill="#D08010" opacity="0.85"/>
+          <ellipse cx="178" cy="238" rx="9" ry="12" fill="#EAA028" opacity="0.85"/>
+          <ellipse cx="148" cy="245" rx="8" ry="11" fill="#C87010" opacity="0.8"/>
+
+          <!-- Center large tree -->
+          <rect x="330" y="215" width="22" height="265" rx="6" fill="#2A1205" opacity="0.8"/>
+          <ellipse cx="341" cy="185" rx="105" ry="85" fill="#155028" opacity="0.75"/>
+          <ellipse cx="295" cy="210" rx="68" ry="54" fill="#1A6030" opacity="0.55"/>
+          <ellipse cx="385" cy="200" rx="74" ry="58" fill="#127025" opacity="0.6"/>
+          <ellipse cx="341" cy="155" rx="75" ry="58" fill="#1E7832" opacity="0.45"/>
+          <!-- Fruits on center tree -->
+          <ellipse cx="315" cy="182" rx="13" ry="17" fill="#E89820" opacity="0.92"/>
+          <ellipse cx="348" cy="168" rx="12" ry="15" fill="#D88818" opacity="0.88"/>
+          <ellipse cx="370" cy="185" rx="11" ry="14" fill="#F0A828" opacity="0.88"/>
+          <ellipse cx="330" cy="198" rx="10" ry="12" fill="#E09020" opacity="0.82"/>
+          <ellipse cx="358" cy="200" rx="9" ry="11" fill="#CC7810" opacity="0.78"/>
+
+          <!-- Right tree -->
+          <rect x="540" y="250" width="16" height="230" rx="5" fill="#3A1808" opacity="0.65"/>
+          <ellipse cx="548" cy="225" rx="72" ry="60" fill="#1A5826" opacity="0.65"/>
+          <ellipse cx="515" cy="242" rx="44" ry="36" fill="#207030" opacity="0.48"/>
+          <ellipse cx="577" cy="235" rx="50" ry="40" fill="#186028" opacity="0.52"/>
+          <!-- Papaya-like fruits -->
+          <ellipse cx="535" cy="222" rx="9" ry="14" fill="#E89028" opacity="0.85"/>
+          <ellipse cx="555" cy="215" rx="8" ry="13" fill="#D87820" opacity="0.8"/>
+          <ellipse cx="565" cy="228" rx="8" ry="12" fill="#CC7018" opacity="0.75"/>
+
+          <!-- Foreground grass detail -->
+          <ellipse cx="200" cy="490" rx="70" ry="18" fill="#1A4010" opacity="0.5"/>
+          <ellipse cx="500" cy="495" rx="80" ry="16" fill="#1A4010" opacity="0.45"/>
+
+          <!-- Dew drops (white dots on leaves) -->
+          <circle cx="155" cy="228" r="2.5" fill="white" opacity="0.5"/>
+          <circle cx="175" cy="215" r="2" fill="white" opacity="0.4"/>
+          <circle cx="335" cy="175" r="2.5" fill="white" opacity="0.45"/>
+          <circle cx="362" cy="190" r="2" fill="white" opacity="0.4"/>
+
+          <!-- Golden hour light shaft -->
+          <polygon points="540,0 720,0 600,580" fill="#FFB030" opacity="0.05"/>
+          <polygon points="480,0 680,0 560,580" fill="#FFD060" opacity="0.03"/>
+
+          <!-- Mist at base -->
+          <rect x="0" y="450" width="720" height="130" fill="url(#mistGrad)" opacity="0.6"/>
+          <defs>
+            <linearGradient id="mistGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0A2006" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#0A2006" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="farm-overlay-text">
+        <div class="farm-stat reveal">200+</div>
+        <div class="farm-stat-label reveal reveal-delay-1">Acres of certified organic orchard in Bijnor</div>
+      </div>
+    </div>
+
+    <div class="farm-content">
+      <p class="section-eyebrow reveal">From Our Bijnor Orchard</p>
+      <h2 class="section-title reveal reveal-delay-1">Where the<br><em>Ganga meets</em><br>the orchard.</h2>
+      <p class="section-body reveal reveal-delay-2" style="margin-top:16px;">
+        Bijnor's alluvial soil and Himalayan water feed India's finest orchards. Our partner farmers have cultivated these lands for generations.
+      </p>
+
+      <div class="farm-facts">
+        <div class="farm-fact reveal reveal-delay-2">
+          <div class="farm-fact-icon">🌱</div>
+          <div>
+            <div class="farm-fact-title">100% Organic, Zero Pesticides</div>
+            <div class="farm-fact-desc">Every OwnTree orchard follows natural farming practices — neem, cow dung, and vermicompost only.</div>
+          </div>
+        </div>
+        <div class="farm-fact reveal reveal-delay-3">
+          <div class="farm-fact-icon">📸</div>
+          <div>
+            <div class="farm-fact-title">Monthly Photo Updates</div>
+            <div class="farm-fact-desc">Watch your tree grow through the seasons — our team sends you personal orchard photos every month.</div>
+          </div>
+        </div>
+        <div class="farm-fact reveal reveal-delay-4">
+          <div class="farm-fact-icon">👨‍🌾</div>
+          <div>
+            <div class="farm-fact-title">Direct Farmer Partnership</div>
+            <div class="farm-fact-desc">Farmers earn 3× the market rate. No middlemen — your subscription directly funds a farming family.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ── -->
+<section class="trust-section" id="stories">
+  <p class="section-eyebrow reveal">Customer Stories</p>
+  <h2 class="section-title reveal reveal-delay-1" style="max-width:600px;margin:0 auto 8px;">
+    Families who've <em>found their tree.</em>
+  </h2>
+  <p class="section-body reveal reveal-delay-2" style="margin:0 auto;text-align:center;max-width:480px;">
+    From Gurugram penthouses to Noida apartments — real people, real harvests, real joy.
+  </p>
+
+  <div class="testimonials-grid">
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="testi-quote-mark">"</div>
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Our Dasheri mango tree delivered 68 kg this season. The flavour is unlike anything from a supermarket — my children now know what a real mango tastes like."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(10,61,42,0.1);color:var(--forest);">AP</div>
+        <div>
+          <div class="testi-name">Ananya Pillai</div>
+          <div class="testi-location">Sector 50, Noida</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal reveal-delay-2">
+      <div class="testi-quote-mark">"</div>
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"I get monthly photos of my guava tree. There's something deeply satisfying about owning a piece of land in Bijnor even though I live in Gurugram. The guavas are extraordinary."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(200,135,26,0.1);color:var(--gold);">RS</div>
+        <div>
+          <div class="testi-name">Rohan Sharma</div>
+          <div class="testi-location">DLF Phase 3, Gurugram</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal reveal-delay-3">
+      <div class="testi-quote-mark">"</div>
+      <div class="testi-stars">★★★★★</div>
+      <p class="testi-text">"Gifted a papaya tree subscription to my parents in Dehradun — they receive fresh papaya bi-weekly and feel connected to the farm. Best gift I've ever given."</p>
+      <div class="testi-author">
+        <div class="testi-avatar" style="background:rgba(220,80,20,0.1);color:#C04010;">PK</div>
+        <div>
+          <div class="testi-name">Priya Kapoor</div>
+          <div class="testi-location">Vasant Kunj, Delhi</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trust badges -->
+  <div class="trust-badges reveal">
+    <p class="trust-badges-label">As Featured In</p>
+    <div class="badges-row">
+      <div class="badge-item"><span class="badge-icon">📰</span><span class="badge-text">The Hindu</span></div>
+      <div class="badge-item"><span class="badge-icon">📺</span><span class="badge-text">NDTV</span></div>
+      <div class="badge-item"><span class="badge-icon">📱</span><span class="badge-text">YourStory</span></div>
+      <div class="badge-item"><span class="badge-icon">📋</span><span class="badge-text">Economic Times</span></div>
+      <div class="badge-item"><span class="badge-icon">🌐</span><span class="badge-text">Agritech India</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA BAND ── -->
+<section class="cta-band">
+  <p class="section-eyebrow reveal">Start Your Season</p>
+  <h2 class="cta-title reveal reveal-delay-1">Your tree is<br>waiting <em>in Bijnor.</em></h2>
+  <p class="cta-sub reveal reveal-delay-2">Limited tree slots for 2025 season. Reserve yours before the orchard fills up.</p>
+  <div class="cta-actions reveal reveal-delay-3">
+    <a href="#trees" class="btn-gold">Reserve Your Tree &nbsp;→</a>
+    <a href="#farm" class="btn-outline-white">Visit Our Farm</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">🌿 OwnTree</div>
+      <p class="footer-brand-desc">India's first luxury tree-to-doorstep fruit experience. Rooted in Bijnor, delivered across Delhi-NCR and Dehradun.</p>
+      <div class="footer-newsletter" style="margin-top:32px;">
+        <input class="footer-input" type="email" placeholder="Your email address">
+        <button class="footer-newsletter-btn">Subscribe</button>
+      </div>
+    </div>
+    <div>
+      <p class="footer-col-title">Our Trees</p>
+      <ul class="footer-links">
+        <li><a href="#">Mango — Alphonso</a></li>
+        <li><a href="#">Mango — Dasheri</a></li>
+        <li><a href="#">Guava — Surkha</a></li>
+        <li><a href="#">Guava — Apple</a></li>
+        <li><a href="#">Papaya — Red Lady</a></li>
+        <li><a href="#">Gift a Tree</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Company</p>
+      <ul class="footer-links">
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Bijnor Farms</a></li>
+        <li><a href="#">Farmer Partners</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press Kit</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="footer-col-title">Delivery Cities</p>
+      <ul class="footer-links">
+        <li><a href="#">Noida / Greater Noida</a></li>
+        <li><a href="#">Delhi</a></li>
+        <li><a href="#">Gurugram</a></li>
+        <li><a href="#">Dehradun</a></li>
+        <li><a href="#">Faridabad</a></li>
+      </ul>
+      <p class="footer-col-title" style="margin-top:32px;">Contact</p>
+      <ul class="footer-links">
+        <li><a href="#"><span class="__cf_email__" data-cfemail="b6ded3dadad9f6d9c1d8c2c4d3d398dfd8">[email&#160;protected]</span></a></li>
+        <li><a href="#">+91 98765 43210</a></li>
+        <li><a href="#">WhatsApp Us</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 OwnTree Pvt. Ltd. · Bijnor, Uttar Pradesh, India · All rights reserved</p>
+    <div class="footer-cities">
+      <span class="footer-city">Noida</span>
+      <span class="footer-city">Delhi</span>
+      <span class="footer-city">Gurugram</span>
+      <span class="footer-city">Dehradun</span>
+    </div>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+  // NAV SCROLL
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // REVEAL ON SCROLL
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // STEPS LINE ANIMATION
+  const stepsLine = document.getElementById('stepsLine');
+  const stepsObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        stepsLine.classList.add('active');
+        stepsObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  stepsObs.observe(stepsLine.parentElement);
+
+  // CARD BTN interaction
+  document.querySelectorAll('.card-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.textContent = '✓';
+      this.style.background = 'var(--gold)';
+      setTimeout(() => {
+        this.textContent = '+';
+        this.style.background = '';
+      }, 2000);
+    });
+  });
+
+  // PARALLAX on hero elements (subtle)
+  const floatElems = document.querySelectorAll('.float-elem');
+  const landscape = document.querySelector('.hero-landscape');
+  window.addEventListener('scroll', () => {
+    const s = window.scrollY;
+    if (s < window.innerHeight) {
+      floatElems.forEach((el, i) => {
+        const speed = 0.06 + i * 0.025;
+        el.style.transform = `translateY(${-s * speed}px)`;
+      });
+      if (landscape) landscape.style.transform = `translateY(${s * 0.18}px)`;
+    }
+  }, { passive: true });
+
+  // SMOOTH hover glow on nav CTA
+  const navCta = document.querySelector('.nav-cta');
+  if (navCta) {
+    navCta.addEve
+    navCta.addEventListener('mouseenter', () => {
+      navCta.style.boxShadow = '0 4px 20px rgba(10,61,42,0.3)';
+    });
+    navCta.addEventListener('mouseleave', () => {
+      navCta.style.boxShadow = '';
+    });
+  }
+
+  // MOBILE MENU
+  function toggleMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const btn = document.getElementById('hamburger');
+    const isOpen = menu.classList.toggle('open');
+    btn.classList.toggle('open', isOpen);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+  }
+  function closeMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const btn = document.getElementById('hamburger');
+    menu.classList.remove('open');
+    btn.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) closeMobileMenu();
+  });
+</script>
+</body>
+</html>
